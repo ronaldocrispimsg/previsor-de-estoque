@@ -37,7 +37,7 @@ O sistema foi concebido seguindo uma arquitetura moderna, desacoplada, stateless
 +-----------------------------------------------------------------------------------+
 |                           CAMADA DE APRESENTAÇÃO (FRONTEND)                       |
 |   SPA (Single Page Application) Modular em HTML5 + Tailwind CSS + Chart.js        |
-|   Abas: [Inicio]  [Estoque]  [Vendas]  [Previsão]  [Analise de Sazonalidade]  [Alertas] |
+|   Abas: [Início]  [Estoque]  [Vendas]  [Previsão]  [Análise de Sazonalidade]  [Alertas] |
 +-----------------------------------------------------------------------------------+
                                         | (Requisições HTTP / JSON REST)
                                         v
@@ -63,7 +63,7 @@ O sistema foi concebido seguindo uma arquitetura moderna, desacoplada, stateless
 - **Back-end**: **Python 3.11+**, **FastAPI** (framework assíncrono de alta performance), **Uvicorn** (servidor ASGI), **Pydantic v2** (validação de contratos de entrada e saída) e **SQLAlchemy 2.0** (ORM relacional).
 - **Banco de Dados**: **SQLite 3** em disco para operação (`data/previsor_estoque.db`) e **SQLite `:memory:` com `StaticPool`** para isolamento total nos testes automatizados.
 - **Front-end**: **HTML5 semântico**, **Tailwind CSS** (design corporativo responsivo), **Chart.js** (gráficos interativos de linhas, barras e rosca) e **JavaScript ES6+ Vanilla Modular** organizado por domínios.
-- **Testes Automatizados**: **Pytest** e **HTTPX/TestClient** com suíte de 15 testes de regressão contínua.
+- **Testes Automatizados**: **Pytest** e **HTTPX/TestClient** com suíte de 19 testes de regressão contínua.
 
 ---
 
@@ -194,12 +194,13 @@ Onde:
 
 ### 5.2 Detalhamento Matemático dos Fatores
 
-#### 1. Nível Base ($L_T$) via Suavização Exponencial Adaptativa (EMA)
-O histórico de vendas diárias $[y_1, y_2, \dots, y_T]$ é processado recursivamente através de uma média móvel exponencial com coeficiente de suavização $\alpha = 0{,}25$:
+#### 1. Nível Base ($L_T$) via Suavização Exponencial Adaptativa (EMA) Dessazonalizada
+O histórico de vendas diárias $[y_1, y_2, \dots, y_T]$ é primeiro dessazonalizado pelo multiplicador festivo $S(t)$ do respectivo dia e processado recursivamente através de uma média móvel exponencial com coeficiente de suavização $\alpha = 0{,}25$:
 
-$$L_0 = y_1$$
-$$L_t = \alpha \cdot y_t + (1 - \alpha) \cdot L_{t-1} \quad \text{para } t = 1, \dots, T$$
+$$L_0 = \frac{y_1}{S(1)}$$
+$$L_t = \alpha \cdot \left(\frac{y_t}{S(t)}\right) + (1 - \alpha) \cdot L_{t-1} \quad \text{para } t = 1, \dots, T$$
 
+- Dessazonalizar $y_t$ por $S(t)$ antes de atualizar $L_t$ impede que o nível base absorva picos festivos e depois sofra dupla contagem ao ser novamente multiplicado por $S(t)$ no horizonte futuro.
 - O valor $\alpha = 0{,}25$ foi selecionado por conferir 75% do peso à inércia do histórico recente e 25% à nova observação diária, tornando o modelo estável diante de variações esporádicas de caixa sem perder a agilidade para captar mudanças de tendência.
 
 #### 2. Fator do Dia da Semana ($D$) — Efeito Fim de Semana
@@ -265,6 +266,7 @@ Partição Temporal:        [------- TREINO (N - S dias) -------] [---- TESTE / 
   $$\text{MAPE} = \frac{100\%}{S} \sum_{k=1}^{S} \frac{|y_k - \hat{y}_k|}{\max(1\,;\, y_k)}$$
 - **Acurácia Estimada do Modelo**:
   $$\text{Acurácia} = \max\Big(50{,}0\%\,;\; \min(98{,}5\%\,;\; 100\% - \text{MAPE})\Big)$$
+- **Aferição na Base Demonstrativa (`scripts/popular_dados.py --force`)**: Nos 15 produtos do catálogo demonstrativo, as acurácias aferidas em *holdout* situam-se entre **62,4% e 84,6%**, com média geral de **76,8%** (Bebidas entre **78,5% e 83,0%** após remoção da colisão com a categoria de Natal). Quando não há histórico de vendas cadastrado, o endpoint `/api/dashboard/stats` retorna `acuracia_media_modelo = null` (exibido como `"sem dados"` na interface).
 
 ---
 
@@ -322,6 +324,8 @@ O módulo de sazonalidade (`backend/app/routes/sazonalidade.py`) foi desenvolvid
 | **Verão / Calor** | Dezembro a Fevereiro | *Bebidas*, *Sorvetes*, *Gelo* | **$1{,}9\times$** (+90%) | `[1.9, 1.8, 1.3, 1.0, 1.0, 0.9, 0.9, 1.0, 1.1, 1.2, 1.4, 1.9]` |
 | **Natal e Fim de Ano** | Novembro, Dezembro | *Padaria e Natalinos*, *Carnes Especiais* | **$3{,}2\times$** (+220%) | `[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.1, 1.4, 2.4, 3.2]` |
 
+*(Nota: a categoria `Bebidas` segue exclusivamente o ciclo de **Verão / Calor** entre dezembro e fevereiro, evitando sobreposição com o pico de `3,2x` do Natal no mês de novembro.)*
+
 ---
 
 ### 6.2 Quantificação do Impacto Financeiro da Sazonalidade
@@ -344,9 +348,10 @@ Esse cálculo permite ao supermercado antecipar a negociação com distribuidore
 
 A interface web corporativa é dividida em 6 visões operacionais especializadas:
 
-1. **`Inicio` (Painel Geral Executivo)**:
-   - Cards de KPIs globais (Total de Produtos, Volume de Vendas 30d, Faturamento 30d, Acurácia Média do Modelo, Contadores de Ruptura e Excesso).
-   - Gráfico de linha interativo com a evolução das vendas históricas versus projeção calculada.
+1. **`Início` (Painel Geral Executivo)**:
+   - Cards de KPIs globais (Total de Produtos, Volume de Vendas 30d, Faturamento 30d, Acurácia Média do Modelo ou `"sem dados"`, Contadores de Ruptura/Excesso e Receita em Risco).
+   - **Cálculo de Receita em Risco (`reducao_estimada_perdas_pct`)**: calculado dinamicamente a partir dos alertas ativos de ruptura no horizonte de 15 dias em relação ao faturamento dos últimos 30 dias ($\min(100{,}0\,;\; \frac{\sum \text{Impacto}_{\text{RUPTURA}}}{\text{Faturamento}_{30d}} \times 100)$, ou `0.0` sem faturamento).
+   - Gráfico de linha interativo com a evolução das vendas históricas versus a projeção diária agregada gerada pelo motor (`prever_demanda_produto`) para todos os produtos com histórico.
    - Gráfico de rosca com a distribuição percentual do faturamento por categoria.
    - Painéis de Top 5 Produtos com Maior Giro Projetado e Top 5 Produtos com Risco Iminente de Falta.
    - Grade de resumo das Ações Prioritárias de Reposição.
@@ -368,7 +373,7 @@ A interface web corporativa é dividida em 6 visões operacionais especializadas
    - Painel de Decomposição dos Fatores de Demanda (Giro Base, Dia da Semana, Ciclo do Mês, Sazonalidade, Promoção, Ponto de Pedido).
    - Painel com as métricas de validação temporal do modelo (Acurácia, MAE, RMSE, MAPE).
    - Exportação do relatório da previsão gerada em formato CSV.
-5. **`Analise de Sazonalidade` (Curvas Comparativas)**:
+5. **`Análise de Sazonalidade` (Curvas Comparativas)**:
    - Seletor dos 4 eventos de varejo (Páscoa, Festa Junina, Verão e Natal).
    - Indicadores de pico médio e receita financeira total em risco acumulada no supermercado.
    - Gráfico de linha demonstrando a variação dos índices mensais nos 12 meses do ano.
@@ -383,7 +388,7 @@ A interface web corporativa é dividida em 6 visões operacionais especializadas
 ## 8. Segurança e Controle de Acesso
 
 - **Autenticação Stateless**: Autenticação via JSON REST utilizando credenciais operacionais.
-- **Armazenamento de Senhas**: As senhas são criptografadas via algoritmo **SHA-256** unidirecional com *salt* padrão.
+- **Armazenamento de Senhas**: Na versão atual do protótipo (`hash_senha` em `backend/app/services/seeder.py`), as senhas são armazenadas usando hash criptográfico **SHA-256** unidirecional **sem *salt*** (em um ambiente multiusuário de produção, recomenda-se evoluir para `bcrypt` ou `Argon2` com *salt* individual).
 - **Credenciais Oficiais Padrão**:
   - **Nome**: `admin`
   - **E-mail**: `admin@admin.com`
@@ -425,20 +430,24 @@ python3 scripts/popular_dados.py --force
 # Execução completa dos testes
 pytest -v
 ```
-A suíte é composta por 15 testes de integração e validação matemática:
+A suíte é composta por 19 testes de integração e validação matemática:
 1. `test_healthcheck`: Verificação do status de vida da API (`/healthz`).
 2. `test_login_demo`: Autenticação e emissão de token com `admin@admin.com` / `admin`.
 3. `test_listar_produtos`: Consulta paginada do catálogo com cálculo de ponto de pedido e giro.
 4. `test_criar_e_consultar_produto`: Operação de escrita e leitura de novas mercadorias.
 5. `test_ajuste_rapido_estoque`: Operação de ajuste rápido de saldo (+20 unidades).
-6. `test_dashboard_stats`: Consolidação de métricas executivas, rankings e redução de perdas.
+6. `test_dashboard_stats`: Consolidação de métricas executivas, rankings e cálculo dinâmico de receita em risco.
 7. `test_eventos_sazonalidade`: Consulta dos 4 eventos e cálculo da curva de 12 meses.
 8. `test_alertas_estoque`: Diagnóstico preditivo de ruptura, atenção e excesso.
 9. `test_gerar_previsao_api`: Geração, decomposição de fatores e persistência de previsões.
 10. `test_upload_csv_vendas_e_template`: Validação do upload de CSV com higienização e template.
-11. `test_fator_sazonal_pascoa_chocolates`: Teste unitário do multiplicador de Páscoa (3.8x).
-12. `test_fator_sazonal_neutro`: Teste unitário de neutralidade sazonal (1.0x).
-13. `test_previsao_demanda_e_metricas`: Validação das métricas científicas (MAE, RMSE, MAPE e acurácia).
-14. `test_criacao_produto_e_relacionamento_vendas`: Integridade do modelo relacional Produto -> Vendas.
-15. `test_relacionamento_previsao`: Integridade do modelo relacional Produto -> Previsões.
+11. `test_grafico_vendas_previsao_real`: Validação de que `/api/dashboard/grafico-vendas` agrega a previsão real diária não constante.
+12. `test_dashboard_stats_sem_dados`: Validação de retorno `None` para `acuracia_media_modelo` e `0.0` para risco quando não há vendas.
+13. `test_fator_sazonal_pascoa_chocolates`: Teste unitário do multiplicador de Páscoa (3.8x).
+14. `test_fator_sazonal_neutro`: Teste unitário de neutralidade sazonal (1.0x).
+15. `test_previsao_demanda_e_metricas`: Validação das métricas científicas (MAE, RMSE, MAPE e acurácia).
+16. `test_fator_sazonal_bebidas_sem_colisao_natal`: Validação de que Bebidas retornam `1.0x` em novembro e `1.9x` em dezembro.
+17. `test_acuracia_bebidas_base_demo`: Validação de acurácia acima de 70% para todos os produtos da categoria Bebidas na base demo.
+18. `test_criacao_produto_e_relacionamento_vendas`: Integridade do modelo relacional Produto -> Vendas.
+19. `test_relacionamento_previsao`: Integridade do modelo relacional Produto -> Previsões.
 

@@ -54,7 +54,7 @@ EVENTOS_SAZONAIS = {
     "natal": {
         "nome": "Natal e Fim de Ano",
         "meses": [11, 12],  # Novembro e Dezembro
-        "categorias": ["Padaria e Natalinos", "Carnes Especiais", "Bebidas"],
+        "categorias": ["Padaria e Natalinos", "Carnes Especiais"],
         "multiplicador": 3.2,
         "descricao": "Pico de consumo em panetones, chocotones, espumantes e aves natalinas.",
         "curva_anual": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.1, 1.4, 2.4, 3.2]
@@ -173,12 +173,17 @@ def prever_demanda_produto(
     treino = serie_historica[:-split_size] if n_total > split_size else serie_historica
     teste = serie_historica[-split_size:] if n_total > split_size else []
 
-    # Suavização exponencial adaptativa no treino
+    # Suavização exponencial adaptativa no treino (dessazonalizada por S(t))
     alpha = 0.25
-    nivel_suavizado = float(treino[0][1]) if treino else 1.0
+    if treino:
+        mult_saz_0, _ = calcular_fator_sazonal(produto.categoria, treino[0][0])
+        nivel_suavizado = float(treino[0][1]) / mult_saz_0
+    else:
+        nivel_suavizado = 1.0
 
-    for _, valor_real in treino:
-        nivel_suavizado = alpha * valor_real + (1 - alpha) * nivel_suavizado
+    for d_treino, valor_real in treino:
+        mult_saz_tr, _ = calcular_fator_sazonal(produto.categoria, d_treino)
+        nivel_suavizado = alpha * (valor_real / mult_saz_tr) + (1 - alpha) * nivel_suavizado
 
     # Avaliação de métricas no split de teste (Holdout cego)
     mae = 0.0
@@ -214,10 +219,12 @@ def prever_demanda_produto(
 
     acuracia = max(50.0, min(98.5, round(100.0 - mape, 1)))
 
-    # Atualiza o nível com todo o histórico disponível até a data de referência
-    nivel_final = float(serie_historica[0][1])
-    for _, valor_real in serie_historica:
-        nivel_final = alpha * valor_real + (1 - alpha) * nivel_final
+    # Atualiza o nível base dessazonalizado com todo o histórico disponível até a data de referência
+    mult_saz_ini, _ = calcular_fator_sazonal(produto.categoria, serie_historica[0][0])
+    nivel_final = float(serie_historica[0][1]) / mult_saz_ini
+    for d_hist, valor_real in serie_historica:
+        mult_saz_h, _ = calcular_fator_sazonal(produto.categoria, d_hist)
+        nivel_final = alpha * (valor_real / mult_saz_h) + (1 - alpha) * nivel_final
 
     # Projeção diária futura
     pontos_projecao: List[PrevisaoPonto] = []

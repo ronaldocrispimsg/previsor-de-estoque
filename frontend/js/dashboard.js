@@ -26,10 +26,16 @@ window.Dashboard = {
     document.getElementById('stat-total-produtos').textContent = stats.total_produtos;
     document.getElementById('stat-vendas-30d').textContent = Number(stats.total_vendas_30d).toLocaleString('pt-BR');
     document.getElementById('stat-receita-30d').textContent = `R$ ${stats.receita_estimada_30d.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-    document.getElementById('stat-acuracia').textContent = `${stats.acuracia_media_modelo}%`;
+    document.getElementById('stat-acuracia').textContent =
+      stats.acuracia_media_modelo !== null && stats.acuracia_media_modelo !== undefined
+        ? `${stats.acuracia_media_modelo}%`
+        : 'sem dados';
     document.getElementById('stat-alertas-ruptura').textContent = stats.alertas_ruptura;
     document.getElementById('stat-alertas-excesso').textContent = stats.alertas_excesso;
-    document.getElementById('stat-reducao-perdas').textContent = `${stats.reducao_estimada_perdas_pct}%`;
+    const elReducao = document.getElementById('stat-reducao-perdas');
+    if (elReducao) {
+      elReducao.textContent = `${stats.reducao_estimada_perdas_pct}%`;
+    }
 
     // Renderiza Top 5 Produtos em Alta (sem emojis)
     const containerAlta = document.getElementById('lista-produtos-alta');

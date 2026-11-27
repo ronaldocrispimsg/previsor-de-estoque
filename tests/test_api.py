@@ -75,7 +75,10 @@ def test_dashboard_stats(client):
     assert res.status_code == 200
     stats = res.json()
     assert stats["total_produtos"] > 0
-    assert stats["reducao_estimada_perdas_pct"] == 18.0
+    alertas = client.get("/api/alertas", params={"horizonte_dias": 15}).json()
+    receita_risco = sum(a["impacto_financeiro_estimado"] for a in alertas if a["tipo_alerta"] == "RUPTURA")
+    esperado_pct = round(min(100.0, (receita_risco / stats["receita_estimada_30d"]) * 100.0), 1)
+    assert stats["reducao_estimada_perdas_pct"] == esperado_pct
     assert stats["acuracia_media_modelo"] > 50.0
     assert "produtos_em_alta" in stats
     assert "alertas_urgentes" in stats
@@ -142,3 +145,32 @@ def test_upload_csv_vendas_e_template(client):
     resp_dados = res_upload.json()
     assert resp_dados["linhas_inseridas"] == 1
     assert resp_dados["linhas_descartadas"] == 1
+
+
+def test_grafico_vendas_previsao_real(client):
+    res = client.get("/api/dashboard/grafico-vendas")
+    assert res.status_code == 200
+    pontos = res.json()
+    assert len(pontos) > 0
+    for pt in pontos:
+        assert "label" in pt
+        assert "valor_real" in pt
+        assert "valor_previsto" in pt
+
+    valores_previstos = [pt["valor_previsto"] for pt in pontos if pt["valor_previsto"] is not None]
+    assert len(valores_previstos) == 15
+    assert all(v > 0 for v in valores_previstos)
+    assert len(set(valores_previstos)) > 1
+
+
+def test_dashboard_stats_sem_dados(client, db_session):
+    from backend.app.models.venda import Venda
+
+    db_session.query(Venda).delete()
+    db_session.commit()
+
+    res = client.get("/api/dashboard/stats")
+    assert res.status_code == 200
+    stats = res.json()
+    assert stats["acuracia_media_modelo"] is None
+    assert stats["reducao_estimada_perdas_pct"] == 0.0

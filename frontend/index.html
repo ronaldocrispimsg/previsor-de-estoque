@@ -93,7 +93,7 @@
         <!-- Barra de Navegação por Abas -->
         <nav class="flex space-x-1 sm:space-x-2 border-t border-slate-200 overflow-x-auto py-1">
           <button onclick="window.Navegacao.irParaAba('inicio')" id="nav-inicio" class="nav-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded text-teal-800 bg-teal-50 border border-teal-200 whitespace-nowrap transition-colors">
-            Inicio
+            Início
           </button>
           <button onclick="window.Navegacao.irParaAba('estoque')" id="nav-estoque" class="nav-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition-colors">
             Estoque
@@ -105,7 +105,7 @@
             Previsão
           </button>
           <button onclick="window.Navegacao.irParaAba('sazonalidade')" id="nav-sazonalidade" class="nav-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition-colors">
-            Analise de Sazonalidade
+            Análise de Sazonalidade
           </button>
           <button onclick="window.Navegacao.irParaAba('alertas')" id="nav-alertas" class="nav-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition-colors">
             Alertas
@@ -117,7 +117,7 @@
     <!-- Conteúdo Principal -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
 
-      <!-- ================= ABA 1: INICIO ================= -->
+      <!-- ================= ABA 1: INÍCIO ================= -->
       <section id="aba-inicio" class="tab-content active space-y-5">
         <!-- Grade de Indicadores (KPIs) -->
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -148,7 +148,7 @@
           <div class="metric-card bg-white p-3.5 rounded border border-slate-200">
             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Risco Ruptura</span>
             <p id="stat-alertas-ruptura" class="text-xl font-bold text-rose-700 mt-1">--</p>
-            <span class="text-[10px] text-rose-700 font-semibold">Reposição urgente</span>
+            <span class="text-[10px] text-rose-700 font-semibold">Receita em risco: <span id="stat-reducao-perdas">--</span></span>
           </div>
 
           <div class="metric-card bg-white p-3.5 rounded border border-slate-200">
@@ -503,7 +503,7 @@
         </div>
       </section>
 
-      <!-- ================= ABA 5: ANALISE DE SAZONALIDADE ================= -->
+      <!-- ================= ABA 5: ANÁLISE DE SAZONALIDADE ================= -->
       <section id="aba-sazonalidade" class="tab-content space-y-4">
         <div class="bg-white p-4 rounded border border-slate-200">
           <span class="text-xs font-bold text-slate-900 uppercase tracking-wider block mb-2">Eventos Comerciais Mapeados</span>

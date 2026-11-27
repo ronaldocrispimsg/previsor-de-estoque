@@ -56,7 +56,7 @@ def obter_stats_dashboard(db: Session = Depends(get_db)):
             acuracias.append(prev.metricas.acuracia_estimada)
             previsoes_calculadas.append((p, prev))
 
-    acuracia_media = round(sum(acuracias) / len(acuracias), 1) if acuracias else 88.5
+    acuracia_media = round(sum(acuracias) / len(acuracias), 1) if acuracias else None
 
     # Top 5 produtos com maior demanda projetada
     previsoes_calculadas.sort(key=lambda item: item[1].resumo.demanda_prevista, reverse=True)
@@ -84,6 +84,15 @@ def obter_stats_dashboard(db: Session = Depends(get_db)):
         for a in urgentes[:5]
     ]
 
+    receita_risco_ruptura = sum(
+        a.impacto_financeiro_estimado for a in alertas if a.tipo_alerta == "RUPTURA"
+    )
+    reducao_estimada_perdas_pct = (
+        round(min(100.0, (receita_risco_ruptura / total_faturamento_30d) * 100.0), 1)
+        if total_faturamento_30d > 0
+        else 0.0
+    )
+
     return DashboardStatsResponse(
         total_produtos=total_produtos,
         total_vendas_30d=total_qtd_30d,
@@ -91,7 +100,7 @@ def obter_stats_dashboard(db: Session = Depends(get_db)):
         acuracia_media_modelo=acuracia_media,
         alertas_ruptura=alertas_ruptura,
         alertas_excesso=alertas_excesso,
-        reducao_estimada_perdas_pct=18.0,
+        reducao_estimada_perdas_pct=reducao_estimada_perdas_pct,
         produtos_em_alta=produtos_em_alta,
         alertas_urgentes=alertas_urgentes
     )
@@ -122,17 +131,29 @@ def obter_grafico_vendas_geral(db: Session = Depends(get_db)):
         )
         data_cursor += timedelta(days=2)
 
-    media_recente = (sum(mapa_vendas.values()) / max(1, len(mapa_vendas))) if mapa_vendas else 50.0
-    for i in range(2, 16, 2):
+    produtos = db.query(Produto).all()
+    previsao_por_dia: dict[str, float] = {}
+
+    for p in produtos:
+        v_prod = db.query(Venda).filter(Venda.id_produto == p.id_produto).all()
+        if not v_prod:
+            continue
+        prev = prever_demanda_produto(p, v_prod, horizonte_dias=15, data_referencia=hoje)
+        for pt in prev.serie_temporal:
+            if pt.demanda_prevista is not None:
+                previsao_por_dia[pt.data] = previsao_por_dia.get(pt.data, 0.0) + pt.demanda_prevista
+
+    for i in range(1, 16):
         dia_futuro = hoje + timedelta(days=i)
-        previsto = round(media_recente * 1.05, 1)
-        resultado.append(
-            GraficoPonto(
-                label=dia_futuro.strftime("%d/%m"),
-                valor_real=None,
-                valor_previsto=previsto
+        chave_iso = dia_futuro.isoformat()
+        if chave_iso in previsao_por_dia:
+            resultado.append(
+                GraficoPonto(
+                    label=dia_futuro.strftime("%d/%m"),
+                    valor_real=None,
+                    valor_previsto=round(previsao_por_dia[chave_iso], 1)
+                )
             )
-        )
 
     return resultado
 

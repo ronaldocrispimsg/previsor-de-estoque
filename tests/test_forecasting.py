@@ -43,3 +43,23 @@ def test_previsao_demanda_e_metricas(db_session):
     assert resp.metricas.mape >= 0.0
     assert len(resp.serie_temporal) > horizonte
 
+
+def test_fator_sazonal_bebidas_sem_colisao_natal():
+    mult_nov, ev_nov = calcular_fator_sazonal("Bebidas", date(2026, 11, 15))
+    assert mult_nov == 1.0
+    assert ev_nov is None
+
+    mult_dez, ev_dez = calcular_fator_sazonal("Bebidas", date(2026, 12, 15))
+    assert mult_dez == 1.9
+    assert ev_dez == "Período de Verão / Calor"
+
+
+def test_acuracia_bebidas_base_demo(db_session):
+    bebidas = db_session.query(Produto).filter(Produto.categoria == "Bebidas").all()
+    assert len(bebidas) == 3
+
+    for p in bebidas:
+        vendas = db_session.query(Venda).filter(Venda.id_produto == p.id_produto).all()
+        resp = prever_demanda_produto(p, vendas, horizonte_dias=15)
+        assert resp.metricas.acuracia_estimada > 70.0
+

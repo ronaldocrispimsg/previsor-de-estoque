@@ -26,10 +26,10 @@ previsor-de-estoque/
 ├── docs/
 │   └── DOCUMENTACAO_TECNICA.md    # Especificação técnica, matemática e arquitetural completa
 ├── frontend/                      # Interface Web responsiva (SPA corporativa)
-│   ├── index.html                 # Painel unificado (Inicio, Estoque, Vendas, Previsão, Analise de Sazonalidade, Alertas)
+│   ├── index.html                 # Painel unificado (Início, Estoque, Vendas, Previsão, Análise de Sazonalidade, Alertas)
 │   ├── css/style.css              # Custom tokens, badges de status, modais e toasts
 │   └── js/                        # Módulos: api, auth, dashboard, produtos, vendas, previsao, sazonalidade, alertas
-├── tests/                         # Suíte de testes automatizados com pytest (15 testes)
+├── tests/                         # Suíte de testes automatizados com pytest (19 testes)
 ├── scripts/
 │   ├── run.py                     # Inicializador do servidor HTTP com auto-seleção de porta
 │   ├── popular_dados.py           # Script para preenchimento de dados de supermercado sob demanda
@@ -57,11 +57,11 @@ previsor-de-estoque/
 ## 3. Telas do Protótipo
 
 1. **Login**: Autenticação com credenciais padrão (`admin@admin.com` / `admin`).
-2. **Inicio**: Cards de KPIs (Giro 30d, Acurácia média, Alertas de ruptura/excesso, Redução de perdas), gráfico de vendas históricas vs projeção, distribuição por categoria, rankings de Top 5 produtos e resumo de ações imediatas de reposição.
+2. **Início**: Cards de KPIs (Giro 30d, Acurácia média, Alertas de ruptura/excesso, Receita em risco), gráfico de vendas históricas vs projeção real do modelo, distribuição por categoria, rankings de Top 5 produtos e resumo de ações imediatas de reposição.
 3. **Estoque**: Tabela com filtros, ajuste rápido de estoque (+20), cadastro de produtos, ponto de pedido e lead time.
 4. **Vendas**: Histórico de transações, registro manual de vendas com baixa imediata no estoque, download de modelo CSV e upload com higienização automática.
 5. **Previsão**: Simulação por produto nos horizontes de 7, 15 e 30 dias, simulação de promoção, curva com intervalo de 95%, métricas científicas (MAE, RMSE, MAPE) e exportação em CSV.
-6. **Analise de Sazonalidade**: Curva anual de 12 meses de cada evento (Páscoa, Festa Junina, Verão, Natal), comparativo Reativo vs Preditivo e produtos impactados.
+6. **Análise de Sazonalidade**: Curva anual de 12 meses de cada evento (Páscoa, Festa Junina, Verão, Natal), comparativo Reativo vs Preditivo e produtos impactados.
 7. **Alertas**: Classificação de risco (Ruptura Iminente, Ponto de Pedido, Excesso), impacto financeiro em R$ e reposição com 1 clique.
 
 ---
@@ -95,4 +95,4 @@ Acesse no navegador:
 ```bash
 pytest -v
 ```
-Todos os 15 testes validam o modelo de dados, o motor de previsão sem vazamento de dados, o pipeline de ingestão CSV e os endpoints REST.
+Todos os 19 testes validam o modelo de dados, o motor de previsão sem vazamento de dados, o pipeline de ingestão CSV e os endpoints REST.

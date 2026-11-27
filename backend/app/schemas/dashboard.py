@@ -33,10 +33,10 @@ class DashboardStatsResponse(BaseModel):
     total_produtos: int
     total_vendas_30d: int
     receita_estimada_30d: float
-    acuracia_media_modelo: float
+    acuracia_media_modelo: Optional[float] = None
     alertas_ruptura: int
     alertas_excesso: int
-    reducao_estimada_perdas_pct: float = 18.0  # Métrica validada na apresentação Predikta
+    reducao_estimada_perdas_pct: float = 0.0
     produtos_em_alta: List[ProdutoDestaque] = []
     alertas_urgentes: List[ProdutoDestaque] = []
 
