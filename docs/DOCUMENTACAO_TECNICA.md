@@ -1,10 +1,10 @@
-# DOCUMENTAÇÃO TÉCNICA DO SISTEMA - PREVISOR DE ESTOQUE
+# DOCUMENTAÇÃO TÉCNICA DO SISTEMA — GIROFLOW — PREVISOR DE ESTOQUE
 
 ---
 
 ## 1. Visão Geral e Contexto de Negócio
 
-O **Previsor de Estoque** é uma plataforma web corporativa desenvolvida para pequenos e médios supermercados com o objetivo de transformar a tomada de decisão: da gestão reativa — baseada em intuição ou em compras emergenciais de última hora — para uma **gestão orientada a dados e inteligência preditiva**.
+O **GiroFlow — Previsor de Estoque** (desenvolvido pelo grupo **Predikta Data Solutions**) é uma plataforma web corporativa desenvolvida para pequenos e médios supermercados com o objetivo de transformar a tomada de decisão: da gestão reativa — baseada em intuição ou em compras emergenciais de última hora — para uma **gestão orientada a dados e inteligência preditiva**.
 
 ### 1.1 O Problema no Varejo Supermercadista
 No varejo alimentar brasileiro, os gestores enfrentam dois extremos dispendiosos:

@@ -1,8 +1,11 @@
-# Roteiro e Estrutura da Apresentação Final — MVP Previsor de Estoque
+# Roteiro e Estrutura da Apresentação Final — MVP GiroFlow — Previsor de Estoque
 
 Este documento consolida todo o material estratégico, gerencial, financeiro, técnico e comercial para as duas etapas de apresentação da disciplina de **Gerência de Projetos (IFNMG — Campus Januária)**:
 - **1ª Parte (02/12 e 03/12):** Apresentação para a turma (Banca de Teste e Validação).
 - **2ª Parte (10/12):** Apresentação para os professores avaliadores (Banca Final).
+- **Arquivo de Slides (14 slides 16:9 no tema claro `#12303A` / `#2F4FE0` / `#C2410C` / `#0F766E` com gráficos nativos e notas do apresentador):** [Apresentacao_GiroFlow_Previsor_de_Estoque.pptx](Apresentacao_GiroFlow_Previsor_de_Estoque.pptx)
+- **Roteiro Imprimível para a Apresentação (14 slides · 15 min):** [Roteiro_Apresentacao_Slides.docx](Roteiro_Apresentacao_Slides.docx)
+- **Documentação ABNT Completa:** [Previsor_de_Estoque_ABNT.docx](Previsor_de_Estoque_ABNT.docx)
 
 ---
 
@@ -27,7 +30,7 @@ Transformar dados históricos brutos de vendas em informações inteligentes, ac
 - **Visão:** Ser referência em soluções acessíveis para previsão de demanda no varejo alimentar.
 - **Valores:** Uso estratégico dos dados, inovação, eficiência, transparência, segurança, facilidade de uso e foco no cliente.
 
-### 2.2 Objetivo Principal do Software (MVP — Previsor de Estoque)
+### 2.2 Objetivo Principal do Software (MVP — GiroFlow — Previsor de Estoque)
 Substituir a gestão puramente reativa (baseada em *feeling* ou apenas na contagem do que já acabou) por uma **gestão preditiva orientada a dados**, permitindo ao gestor **antecipar a demanda antes que o problema aconteça** (ruptura na gôndola ou excesso de capital imobilizado/vencimento).
 
 ---
@@ -69,10 +72,14 @@ Conforme planejado no Relatório Mensal 1 e nos slides de acompanhamento, a exec
 | **Mês 11 (Novembro)** | 7. Testes; Refinamento corporativo | Suíte com 19 testes automatizados (`pytest`), ingestão CSV e validação *Holdout*. |
 | **Mês 12 (Dezembro)** | 8. Finalização e Bancas (02–03/12 e 10/12) | Release `v1.0`, documentação técnica e apresentações finais. |
 
-### 4.2 Custos do Projeto
+### 4.2 Custos do Projeto (3 Frentes)
 Por utilizar ferramentas gratuitas e de código aberto (Python, FastAPI, SQLite, Tailwind CSS, Chart.js) e infraestrutura própria da equipe:
-- **Custo Total Estimado de Infraestrutura/Domínio:** **R$ 0,00 a R$ 210,00** (dependendo apenas de contratação opcional de hospedagem/domínio).
-- **Custo em Desenvolvimento Local/Acadêmico:** **R$ 0,00** (mão de obra acadêmica e estações pessoais dos integrantes).
+
+| Frente de Custo | Valor Estimado | Detalhamento |
+| :--- | :--- | :--- |
+| **Desenvolvimento (5 meses)** | **R$ 0,00** | Equipe acadêmica (3 desenvolvedores) e pilha 100% *open source* sem licenças (mão de obra acadêmica não contabilizada). |
+| **Infraestrutura (Implantação)** | **R$ 0,00 a R$ 210,00** | `R$ 0,00` executando localmente na loja; até `R$ 210,00` na contratação opcional de domínio nacional e VPS inicial. |
+| **Operação Mensal** | **R$ 0,00 a R$ 55,00/mês** | `R$ 0,00/mês` em modo local (*on-premise* com SQLite) ou `~R$ 35,00–55,00/mês` em VPS básica em nuvem. |
 
 ---
 
@@ -80,11 +87,11 @@ Por utilizar ferramentas gratuitas e de código aberto (Python, FastAPI, SQLite,
 
 | Indicador | Resultado Quantificado | Como é Comprovado |
 | :--- | :--- | :--- |
-| **Redução Potencial de Perdas / Receita em Risco** | **Até 18%** (referência de estudo) / **Cálculo dinâmico no painel** | No estudo do projeto estima-se até 18% de redução de perdas; no painel (`Início`), calcula-se dinamicamente o % da receita em risco dos alertas de ruptura (15d) frente ao faturamento dos últimos 30 dias. |
+| **Redução Potencial de Perdas / Receita em Risco** | **Até 18%** (referência de estudo) / **50,9% na base demo (`R$ 61.836,96` / `R$ 121.456,57`)** | No estudo estima-se até 18% de redução de perdas; no painel (`Início`), calcula-se dinamicamente o % da receita em risco dos alertas de ruptura (15d) frente ao faturamento dos últimos 30 dias (`R$ 61.836,96` sobre `R$ 121.456,57` em 27/11/2026). |
 | **Acurácia Estimada do Modelo** | **62,4% a 84,6%** (média **76,8%** na base demo) | Calculada via *holdout* temporal cego ($\max(50\%, 100\% - \text{MAPE})$), acompanhada de **MAE**, **RMSE** e **MAPE** (`null` / `"sem dados"` quando sem histórico). |
 | **Cobertura Sazonal Mapeada** | **4 grandes ciclos:** Páscoa (**3,8x**), Natal (**3,2x**), Festa Junina (**2,6x**), Verão (**1,9x**) | Curvas mensais de 12 meses com cálculo direto da **Receita em Risco (R$)** por produto. |
-| **Confiabilidade Técnica (Testes)** | **19 / 19 testes aprovados (100%)** | Suíte automatizada via `pytest -v` validando modelos, previsão sem *data leakage*, ingestão CSV e API REST. |
-| **Horizontes de Simulação** | **7, 15 e 30 dias** + intervalo de confiança de **95%** | Projeção diária com simulação de elasticidade promocional (**-15% preço -> +45% volume**). |
+| **Confiabilidade Técnica (Testes)** | **19 / 19 testes aprovados (100% em 1,55s)** | Suíte automatizada via `pytest -v` validando modelos, previsão sem *data leakage*, ingestão CSV e API REST. |
+| **Horizontes de Simulação** | **7, 15 e 30 dias** + intervalo de confiança de **95%** | Projeção diária com simulação de elasticidade promocional (**-15% preço -> +45% volume**, ex.: *Amendoim 500g* de `164,5` para `238,5 un` em 15d). |
 | **Custo de Implantação do MVP** | **R$ 0,00 a R$ 210,00** | Stack 100% *open source*, executável localmente ou em servidor leve via `scripts/run.py`. |
 
 ---
@@ -95,10 +102,10 @@ Por utilizar ferramentas gratuitas e de código aberto (Python, FastAPI, SQLite,
 > *"Todo dono de pequeno ou médio supermercado já passou por duas situações que doem direto no caixa: chegar na semana da Páscoa ou do Natal sem chocolate e panetone na gôndola porque subestimou a procura — perdendo vendas para o concorrente — ou comprar demais um item perecível e vê-lo vencer no depósito. Hoje, a maioria ainda decide compra no 'olhômetro'."*
 >
 > **A Solução (Proposta de Valor):**
-> *"O **Previsor de Estoque** pega o histórico que o supermercado já gera no caixa, limpa inconsistências automaticamente e transforma esses números em decisão de compra. Ele calcula quanto você vai vender nos próximos 7, 15 ou 30 dias, considera fim de semana, início do mês, promoções e datas festivas, e avisa exatamente quanto comprar e quanto dinheiro está em risco se você não repuser a tempo."*
+> *"O **GiroFlow — Previsor de Estoque** pega o histórico que o supermercado já gera no caixa, limpa inconsistências automaticamente e transforma esses números em decisão de compra. Ele calcula quanto você vai vender nos próximos 7, 15 ou 30 dias, considera fim de semana, início do mês, promoções e datas festivas, e avisa exatamente quanto comprar e quanto dinheiro está em risco se você não repuser a tempo."*
 >
-> **Fechamento (ROI e Acessibilidade):**
-> *"Sistemas corporativos tradicionais custam caro e exigem meses de implantação. Nossa solução roda direto no navegador, foi construída com tecnologia leve de baixo custo (R$ 0 a R$ 210) e pode reduzir em até 18% as perdas de estoque. Não vendemos apenas gráficos: vendemos previsibilidade para o supermercado comprar certo, vender mais e perder menos."*
+> **Fechamento (Diferenciais, ROI e Chamada para Ação):**
+> *"Planilhas manuais quebram fácil e ignoram sazonalidade; sistemas corporativos tradicionais custam caro e exigem trocar todo o frente de caixa. Nossa solução pluga por cima do CSV que o supermercado já gera, roda no navegador com implantação de R$ 0 a R$ 210 e protege dezenas de milhares de reais em estoque. Para validar na prática, oferecemos um piloto de 30 dias a custo zero para o supermercado parceiro que ceder seu histórico em CSV — entregando o diagnóstico completo de sazonalidade, Ponto de Pedido e Receita em Risco."*
 
 ---
 
@@ -155,3 +162,26 @@ Antes de subir para apresentar nos dias **02/12, 03/12 e 10/12**:
    - **Aba `Previsão`:** Selecionar *"Ovo de Páscoa Crocante 250g"* ou *"Cerveja Pilsen Lata 350ml"*, alternar horizonte (15 / 30 dias), marcar *"Simular Promoção (-15%)"* e mostrar a Decomposição dos Fatores + MAE/RMSE/MAPE.
    - **Aba `Análise de Sazonalidade`:** Clicar em **Páscoa** ou **Natal**, mostrar a curva anual de 12 meses e a **Receita em Risco (R$)**.
    - **Aba `Alertas`:** Mostrar os itens em **RUPTURA** e clicar em **Repor** para provar a atualização em tempo real no banco de dados.
+
+---
+
+## 9. Mapa dos 14 Slides (`Apresentacao_GiroFlow_Previsor_de_Estoque.pptx`)
+
+Todos os slides seguem a narrativa comercial (`problema -> solução -> demonstração -> resultados -> custo/prazo -> próximos passos`) no tema claro de referência (`#12303A` / `#2F4FE0` / `#C2410C` / `#0F766E` sobre fundo branco `#FFFFFF`), com gráficos nativos, notas do apresentador e roteiro completo em [Roteiro_Apresentacao_Slides.docx](Roteiro_Apresentacao_Slides.docx):
+
+| Slide | Título | Apresentador | Tempo | Foco na Narrativa |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | **GiroFlow — Previsor de Estoque (Capa)** | João Pedro | 0,5 min | Empresa Predikta Data Solutions, equipe, tese e contexto IFNMG. |
+| 2 | **Quem somos: empresa, objetivos e equipe** | João Pedro | 1,0 min | Objetivo da empresa vs. do software e papéis dos 3 integrantes. |
+| 3 | **O problema: comprar no olhômetro drena o caixa** | João Pedro | 1,0 min | Ruptura (até 18% ref. festiva) vs. Excesso (> 2,2× demanda). |
+| 4 | **A solução: proposta de valor e diferenciais** | João Pedro | 1,0 min | Comparativo Planilha vs. ERP vs. GiroFlow + fronteira do MVP. |
+| 5 | **Arquitetura 100% web e integridade dos dados** | Ronaldo Crispim | 1,0 min | 3 camadas (SPA/FastAPI/SQLite), 4 entidades, `data_cleaner.py` e `:memory:`. |
+| 6 | **Motor preditivo explicável em 5 fatores** | Rafael | 1,2 min | Fórmula ($\alpha = 0{,}25$, $S, D, C, P$), exemplo numérico e Ponto de Pedido. |
+| 7 | **O produto em 6 abas operacionais** | Ronaldo Crispim | 0,8 min | Mapa funcional das 6 abas antes da demo ao vivo. |
+| 8 | **Demonstração ao vivo: roteiro no aplicativo** | Ronaldo Crispim | 3,5 min | Subida local, carga 1 clique e sequência de 6 cliques no sistema real. |
+| 9 | **Resultados práticos: reativo vs. preditivo** | Rafael | 1,0 min | Gráfico nativo Amendoim 500g (+45% promo) e R$ 61.836,96 (50,9%) em risco. |
+| 10 | **Acurácia científica e qualidade técnica** | Rafael & Ronaldo | 1,0 min | Holdout (média 76,8%, Bebidas +28,5–33 p.p.) e 19/19 testes `pytest` (1,55s). |
+| 11 | **Sazonalidade anual e receita protegida** | Rafael | 1,0 min | Curvas nativas 12m (3,8x–1,9x) e Receita em Risco por ciclo. |
+| 12 | **Planejamento e mudanças ao longo do projeto** | João Pedro | 1,0 min | 4 mudanças executadas (nicho, web, UI limpa, rigor Holdout/Bebidas). |
+| 13 | **Tempo de produção e custos do projeto** | João Pedro | 1,0 min | 5 meses / 8 marcos e custos em 3 frentes (Dev, Infra, Operação). |
+| 14 | **Próximos passos e chamada para ação** | João Pedro | 1,0 min | Piloto 30d gratuito (CTA), PostgreSQL + `bcrypt`/Argon2 e API PDV/ERP. |
